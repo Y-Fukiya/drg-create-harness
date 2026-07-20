@@ -1,0 +1,18 @@
+[project]
+name = "reviewerguider-langgraph"
+version = "0.1.0"
+description = "Optional LangGraph orchestration prototype for reviewerguideR harness runs."
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+langgraph = [
+  "langgraph>=0.2",
+]
+
+[project.scripts]
+rg-langgraph = "rg_langgraph.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"

@@ -11,6 +11,34 @@ review the generated DOCX drafts and QC artifacts.
 Generated documents are evidence-bound drafts. They are not submission-ready
 reviewer guides without human review.
 
+## Plain-English Overview
+
+Think of the harness as a report-writing helper for reviewer guides.
+
+1. You put source files into a study project.
+   The most important inputs are `define.xml` files and validation finding
+   CSV/XLSX files.
+2. The harness reads those files and turns them into structured metadata.
+   For example, it extracts dataset names, variable names, validation findings,
+   evidence IDs, and QC rows.
+3. The harness drafts ADRG and cSDRG Word files from that metadata.
+   The Word files are useful first drafts, not final regulatory documents.
+4. If you enable the LLM-shaped mock mode, the draft text is built through the
+   same structured-output path that a real LLM integration will use later.
+   In the current MVP, this is deterministic and does not call an external AI
+   service.
+
+The important safety idea is simple: the LLM path is metadata-only. Subject
+records and dataset files are not sent into the LLM or RAG path.
+
+For a beginner-friendly Japanese walkthrough, including the LLM mock workflow,
+see [docs/usage-ja.md](docs/usage-ja.md).
+
+An optional LangGraph orchestration prototype lives under
+[orchestrators/langgraph](orchestrators/langgraph). It wraps the existing R
+harness CLI, defaults to local `mock` LLM mode, and is excluded from the R
+package build.
+
 ## What It Produces
 
 A harness run creates:
@@ -89,6 +117,12 @@ For a guided prompt flow:
 Rscript scripts/run_harness.R --interactive --project studies/ABC-001
 ```
 
+Run the same example with LLM-shaped mock drafting:
+
+```bash
+Rscript scripts/run_harness.R --project .harness/rg-demo --copy-example anonymous --llm-mode mock
+```
+
 ## Quick Start: Windows PowerShell
 
 Clone and enter the repository:
@@ -121,6 +155,12 @@ For the same guided prompt flow on Windows:
 
 ```powershell
 .\scripts\run_harness.ps1 -Project .\studies\ABC-001 -Interactive
+```
+
+Run the same example with LLM-shaped mock drafting:
+
+```powershell
+.\scripts\run_harness.ps1 -Project .\.harness\rg-demo -CopyExample anonymous -LlmMode mock
 ```
 
 ## Quick Start: Windows Command Prompt
@@ -156,6 +196,66 @@ any submission use.
 
 At the R engine level, the same mode is available with
 `rg_draft_guide(mode = "mock")`.
+
+### What The LLM Modes Mean
+
+The `--llm-mode` option controls how guide text is drafted:
+
+- `dry_run`: default mode. It creates rule-based draft text from extracted
+  metadata. Use this first when checking a new project.
+- `mock`: deterministic LLM-shaped mode. It creates structured draft sections
+  with evidence IDs and context IDs, but it does not call OpenAI, Anthropic, or
+  any other external provider. This is the best mode for testing the LLM
+  workflow safely.
+- `ellmer`: reserved for future real-provider integration. In the MVP it is
+  fail-closed, so it stops instead of silently sending data somewhere.
+
+Use `mock` when you want to test how an LLM-backed workflow will behave, but
+you still want the run to be reproducible and local.
+
+### What Goes Into The Mock LLM Context
+
+The mock LLM context is built from extracted metadata:
+
+- dataset and variable metadata from `define.xml`
+- validation finding rows from CSV/XLSX files
+- evidence IDs that point back to the extracted source metadata
+- context IDs that show which metadata rows were used for each drafted section
+
+The mock LLM context does not include:
+
+- XPT files
+- SAS7BDAT, Parquet, or RDS dataset files
+- ADaM/SDTM-like CSV/XLSX dataset files under analysis or tabulation paths
+- subject-level records
+- PDFs, protocols, SAPs, CSRs, aCRFs, or sponsor documents
+
+That means a mock run is safe for checking the workflow shape, but the resulting
+guide is still a draft and must be reviewed by a person.
+
+### How To Read A Mock LLM Run
+
+After running `--llm-mode mock`, look at these files:
+
+```text
+.harness/rg-demo/
+  output/
+    adrg_draft.docx
+    csdrg_draft.docx
+    harness_summary.json
+  work/
+    drafts/
+      adrg_draft.json
+      csdrg_draft.json
+    manifest.json
+    qc/
+      qc_summary.csv
+      qc_report.csv
+```
+
+Use the DOCX files for human reading. Use the JSON files when you want to check
+which sections were generated, which evidence IDs were used, and whether the
+mock output stayed deterministic.
 
 ## CDISC Pilot External Fixture
 
@@ -351,6 +451,10 @@ prototypes rather than production processing. If the workflow becomes an app,
 the intended direction is Tauri with a local R sidecar; heavier `officedown`,
 `officer`, `flextable`, `ellmer`, and `ragnar` work should stay in that local R
 process.
+
+LangGraph is treated as an optional orchestration layer, not as part of the R
+package engine. The prototype in `orchestrators/langgraph` can plan or execute
+safe local harness runs while preserving the existing metadata-only LLM policy.
 
 ## CI
 

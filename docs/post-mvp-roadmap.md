@@ -50,6 +50,22 @@ scope.
   graph traversal beyond table joins and simple retrieval.
 - Avoid Neo4j or other graph database dependencies in the package MVP line.
 
+## LangGraph
+
+- Keep LangGraph outside the R package as an optional orchestrator prototype
+  under `orchestrators/langgraph/`.
+- The R engine remains responsible for metadata extraction, QC, and DOCX
+  rendering.
+- Current prototype coordinates command planning, an optional human approval
+  gate, R harness execution, summary loading, metadata-only context preview
+  writing, and QC-based routing.
+- Future LangGraph work should focus on richer human approval gates and future
+  retrieval/provider steps.
+- Do not make automated tests or R CMD check depend on Python LangGraph
+  packages.
+- Preserve the metadata-only LLM policy: subject-level data and dataset records
+  must not enter graph state.
+
 ## Tauri and shinylive
 
 - shinylive is suitable for demos or UI prototypes only.

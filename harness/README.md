@@ -10,6 +10,10 @@ package. The package functions are the engine. The harness entrypoints are:
 - `scripts\run_harness.ps1` on Windows PowerShell
 - `scripts\run_harness.cmd` on Windows Command Prompt
 
+In plain terms, the harness reads study metadata, creates draft reviewer guide
+text, renders Word files, and writes QC outputs that tell you what still needs
+human review.
+
 ## Directory Contract
 
 A harness project has this shape:
@@ -131,6 +135,41 @@ The mock context is built from extracted `define.xml` metadata and validation
 findings only. XPT contents and ADaM/SDTM-like dataset files, including
 CSV/XLSX files under analysis or tabulation data paths, are excluded. Generated
 DOCX files remain drafts that require human review.
+
+Use mock mode when you want to understand the future LLM workflow without using
+a real LLM provider. It behaves like an LLM step in shape: each section has
+draft text, evidence IDs, context IDs, warnings, confidence, and review flags.
+It does not send data to an external service.
+
+The three modes are:
+
+- `dry_run`: normal local rule-based drafting.
+- `mock`: local deterministic LLM-shaped drafting.
+- `ellmer`: reserved real-provider path; currently fail-closed in the MVP.
+
+After a mock run, inspect:
+
+```text
+output/
+  adrg_draft.docx
+  csdrg_draft.docx
+  harness_summary.json
+work/
+  drafts/
+    adrg_draft.json
+    csdrg_draft.json
+  manifest.json
+  qc/
+    qc_summary.csv
+    qc_report.csv
+```
+
+The DOCX files are for reading. The JSON and QC files are for checking what
+metadata supported the draft and where human review is still needed.
+
+An optional LangGraph prototype is available at `orchestrators/langgraph/` when
+you want to experiment with workflow orchestration around this CLI. It remains
+outside the R package and defaults to local `mock` LLM mode.
 
 ## Run The CDISC Pilot External Fixture
 
