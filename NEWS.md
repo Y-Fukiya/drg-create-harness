@@ -1,3 +1,27 @@
+# reviewerguideR 0.1.2
+
+Released: 2026-07-20
+
+## Highlights
+
+- Added optional LangGraph orchestration prototypes for deterministic harness
+  runs, QC-aware routing, human approval gates, and metadata-only context
+  previews.
+- Added CDISC Pilot Project support as an external, opt-in example source while
+  keeping package fixtures synthetic or anonymous.
+- Added deterministic mock LLM drafting helpers that keep subject-level records
+  out of LLM paths and fail closed for unsupported providers.
+- Expanded Japanese usage documentation for the harness workflow, including the
+  LLM-related pieces.
+
+## Quality
+
+- Kept the LangGraph prototype outside the R source package build.
+- Confirmed GitHub Actions R CMD check on Ubuntu and Windows for the LangGraph
+  integration PR.
+- Added tests for external fixture planning, mock LLM drafting, manifest
+  handling, and LangGraph routing behavior.
+
 # reviewerguideR 0.1.1
 
 Released: 2026-06-19
